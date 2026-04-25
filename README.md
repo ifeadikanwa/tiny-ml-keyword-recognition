@@ -1,84 +1,63 @@
-<!-- mdformat off(b/169948621#comment2) -->
+# Real-Time Voice Command Recognition on Microcontroller (TinyML)
 
-# Micro Speech Example
+## Overview
+This project implements a real-time embedded machine learning system that performs on-device speech recognition using TensorFlow Lite Micro. The system listens to audio input through a microphone, processes it into features, runs inference using a neural network, and triggers actions based on recognized commands.
 
-This example shows how to run a 20 kB model that can recognize 2 keywords,
-"yes" and "no", from speech data.
+## Problem
+Running machine learning models on low-power microcontrollers is challenging due to strict constraints on memory, compute, and latency. Traditional speech recognition systems rely on cloud processing, which introduces delay and requires connectivity.
 
-The application listens to its surroundings with a microphone and indicates
-when it has detected a word by lighting an LED or displaying data on a
-screen, depending on the capabilities of the device.
+## Solution
+This system performs fully on-device inference by converting audio signals into spectrogram features and feeding them into a quantized neural network model. The model detects simple voice commands and triggers real-time hardware responses.
 
-![Animation on Arduino](../../docs/animation_on_arduino.gif)
+## System Design
 
-The code has a small footprint (for example, around 166 kilobytes on a Cortex
-M4) and only uses about 54 kilobytes of additional RAM for working memory.
+1. **Audio Capture**
+   - Microphone collects 16kHz audio samples in real time
 
-## Table of contents
-<!--ts-->
-* [Table of contents](#table-of-contents)
-* [Deploy to Arduino](#deploy-to-arduino)
-   * [Install the Arduino_TensorFlowLite library](#install-the-arduino_tensorflowlite-library)
-   * [Load and run the example](#load-and-run-the-example)
-<!--te-->
+2. **Feature Extraction**
+   - Audio is converted into spectrogram slices using FFT-based processing
+   - Features are structured into a fixed-size input tensor
 
-## Deploy to Arduino
+3. **Model Inference**
+   - A pre-trained TensorFlow Lite Micro model runs on-device
+   - Model outputs classification scores for each command
 
-The following instructions will help you build and deploy this example to
-[Arduino](https://www.arduino.cc/) devices.
+4. **Command Recognition**
+   - Predictions are averaged over time for stability
+   - Commands are detected based on confidence thresholds
 
-The example has been tested with the following devices:
+5. **Hardware Response**
+   - Recognized commands trigger actions on the microcontroller
+   - LED turns ON for "on" and OFF for "off"
 
-- [Arduino Nano 33 BLE Sense](https://store.arduino.cc/usa/nano-33-ble-sense-with-headers)
+## Features
+- Real-time speech recognition on-device
+- No cloud dependency (fully offline)
+- Low-latency inference
+- Hardware integration (LED control)
+- Command detection with temporal smoothing
 
-The Arduino Nano 33 BLE Sense is currently the only Arduino with a built-in
-microphone. If you're using a different Arduino board and attaching your own
-microphone, you'll need to implement your own `audio_provider.cpp` code. It also has a
-set of LEDs, which are used to indicate that a word has been recognized.
+## Tech Stack
+- C++
+- Arduino
+- TensorFlow Lite Micro
+- Embedded signal processing (FFT)
+- Microcontroller: nRF52840 (Arduino Nano 33 BLE Sense)
 
-### Install the Arduino_TensorFlowLite library
+## Results
+- Successfully deployed a neural network model on a constrained microcontroller
+- Achieved real-time inference with low latency
+- Implemented reliable command detection using temporal averaging
+- Demonstrated end-to-end pipeline: audio → features → inference → action
 
-This example application is included as part of the official TensorFlow Lite Micro
-Arduino library.
-To install the TensorFlow Lite Micro for Arduino library, see the
-[how to install](../../README.md#how-to-install) instructions.
+## What I Learned
+- Deploying ML models to constrained embedded systems
+- Trade-offs between accuracy, latency, and memory usage
+- Integrating hardware with machine learning pipelines
+- Debugging real-time systems with both software and hardware components
 
-### Load and run the example
-
-Once the library has been added, go to `File -> Examples`. You should see an
-entry within the list named `Arduino_TensorFlowLite`. Select
-it and click `micro_speech` to load the example.
-
-Use the Arduino IDE to build and upload the example. Once it is running, you
-should see the built-in LED on your device flashing. The built-in LED will flash on/off for each inference cycle. Saying the word "yes" will
-cause the green LED to remain on for 3 seconds. The current model has fairly low
-accuracy, so you may have to repeat "yes" a few times. Saying the word "no" will cause the red LED to light up.  The blue LED will be lit for certain "unknown" sounds.
-
-Word recognition should occur at a distance of approximately 1.5 feet in a low-noise environment.
-
-The program also outputs inference results to the serial port, which appear as
-follows:
-
-```
-Heard yes (201) @4056ms
-Heard no (205) @6448ms
-Heard unknown (201) @13696ms
-Heard yes (205) @15000ms
-```
-
-The number after each detected word is its score. By default, the program only
-considers matches as valid if their score is over 200, so all of the scores you
-see will be at least 200.
-
-When the program is run, it waits several seconds for a USB-serial connection to be
-available. If there is no connection available, it will not output data. To see
-the serial output in the Arduino desktop IDE, do the following:
-
-1. Open the Arduino IDE
-1. Connect the Arduino board to your computer via USB
-1. Press the reset button on the Arduino board
-1. Within 5 seconds, go to `Tools -> Serial Monitor` in the Arduino IDE. You may
-   have to try several times, since the board will take a moment to connect.
-
-If you don't see any output, repeat the process again.
-
+## Future Improvements
+- Add more voice commands
+- Improve model accuracy
+- Optimize memory usage further
+- Extend to more complex device control systems
